@@ -1,0 +1,84 @@
+# Due When?
+
+**One deadline. How many moments?**
+
+Paste a deadline exactly as it was written. Due When? lists every moment the sentence could mean, shows how far apart those moments are, and gives you the earliest one in your own time zone.
+
+Live: https://leesm9840.github.io/due-when/
+
+## Why
+
+Deadlines are written by people, for people in the same room. Read from another country they stop being one moment:
+
+- "Midnight on Jan 17" is the start of Jan 17 or the end of it. 24 hours apart.
+- "5:00 PM EST" on a July date: EST is the winter clock, so the literal reading is one hour away from local Eastern time.
+- "9 PM IST": India, Israel or Ireland. Up to 5 hours 30 minutes apart.
+- "By 03/04/2027": 4 March or 3 April. A month apart.
+- "Submit by Jan 20" with no zone: a 26-hour window around the world.
+
+Time zone converters answer "what is 5 PM New York in Seoul". They assume the sentence has one meaning. This tool checks that assumption first.
+
+## What it does
+
+1. Reads the date, the time of day and the zone from free text (English, plus common Korean wording).
+2. For each part that can be read more than one way, keeps every reading instead of guessing.
+3. Shows all resulting moments in your zone and in UTC, on a timeline, with the reason for each.
+4. Keeps the earliest reading: being early costs an hour, being late costs the deadline.
+5. Writes the question to send the organiser, exports the earliest reading as a calendar file with 24-hour and 1-hour alarms, and gives a link to the result.
+
+Everything runs in the browser. Nothing typed is sent anywhere. There is no server, no account and no key.
+
+## Try these
+
+| Sentence | Result |
+|---|---|
+| `Jan 17, 2027 @ 5:00pm EST` | One reading |
+| `Submissions close at midnight on Jan 17` | 8 readings, 2 days 2 hours apart |
+| `Deadline: July 10, 2027, 5:00 PM EST` | 2 readings, 1 hour apart |
+| `Jan 20, 2027 9:00 PM IST` | 4 readings, 5 hours 30 min apart |
+| `Send your abstract by 03/04/2027` | date order, no time and no zone |
+| `1월 20일 자정까지 제출` | midnight and no zone |
+
+## Run it
+
+It is a static site with no build step.
+
+```
+git clone https://github.com/leesm9840/due-when
+cd due-when
+python3 -m http.server 8000     # any static file server works
+# open http://localhost:8000
+```
+
+Tests (Node 20 or later, no packages to install):
+
+```
+node --test
+```
+
+19 tests cover zone arithmetic, daylight-saving mismatches, midnight and 12 o'clock, numeric date order, shared abbreviations, year inference, weekdays, Korean wording and the calendar export.
+
+## Files
+
+- `src/core.js`: parser, reading generator, zone arithmetic, calendar export. No DOM, no dependencies.
+- `app.js`, `index.html`, `style.css`: the page.
+- `tests/core.test.js`: the tests.
+
+## Limits
+
+- It cannot know what the writer meant. It lists readings; only the organiser can settle one.
+- It reads one date and one time per sentence. A range ("Jan 5 to Jan 17") is read as its first date.
+- The abbreviation table holds about 40 common zones. A zone it does not know is treated as missing, which is the cautious side.
+- With no zone at all, the earliest reading is UTC+14. That is deliberately pessimistic.
+- Zone rules come from the browser's own time zone database, so a very old browser can be out of date for recent rule changes.
+
+## What I did not write myself
+
+- No libraries or frameworks are used. Time zone rules come from the JavaScript `Intl` API built into the browser.
+- I used Claude (Anthropic's AI assistant) to write and test code under my direction. The idea, the list of ambiguities to cover, the design decisions and the checking of results are mine.
+
+## When it was built
+
+Started on 2 January 2027 for Syntax Hacks 2026. Nothing in this repository existed before that date.
+
+MIT licence.

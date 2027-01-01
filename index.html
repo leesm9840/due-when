@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Due When? Every way a deadline can be read</title>
+<meta name="description" content="Paste a deadline. See every moment it could mean, how far apart they are, and the earliest one in your own time zone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161513'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%23ff5a36'/%3E%3Ccircle cx='22' cy='16' r='4' fill='none' stroke='%23f4f1ea' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i></span>Due When?</a>
+  <a class="src" href="https://github.com/leesm9840/due-when">Source</a>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>One deadline.<br><em>How many moments?</em></h1>
+    <p class="lede">“Midnight on Friday.” “5pm EST” in July. “By 03/04.” Paste the sentence exactly as it was written. This page lists every moment it could mean and shows the earliest one in your own time.</p>
+  </section>
+
+  <form id="f" class="ask" autocomplete="off">
+    <label for="q">The deadline, as written</label>
+    <textarea id="q" rows="2" placeholder="e.g. Submissions close at midnight on Jan 17" spellcheck="false"></textarea>
+    <div class="row">
+      <label class="zone" for="z">Your time zone
+        <select id="z"></select>
+      </label>
+      <button type="submit" class="go">Read it</button>
+    </div>
+    <div class="chips" aria-label="Examples">
+      <span>Try:</span>
+      <button type="button" data-x="Submissions close at midnight on Jan 17">midnight on Jan 17</button>
+      <button type="button" data-x="Deadline: July 10, 2027, 5:00 PM EST">5 PM EST in July</button>
+      <button type="button" data-x="Send your abstract by 03/04/2027">by 03/04/2027</button>
+      <button type="button" data-x="Jan 20, 2027 9:00 PM IST">9 PM IST</button>
+      <button type="button" data-x="Jan 17, 2027 @ 5:00pm EST">a clear one</button>
+      <button type="button" data-x="1월 20일 자정까지 제출">1월 20일 자정까지</button>
+    </div>
+  </form>
+
+  <section id="out" aria-live="polite"></section>
+
+  <section class="how">
+    <h2>What it checks</h2>
+    <ul class="checks">
+      <li><b>Midnight and 12 o’clock.</b> Midnight on a date is the start of that date or the end of it. 12:00 AM and 12:00 PM are swapped often enough to matter.</li>
+      <li><b>Zone letters against the date.</b> EST is a winter clock. Written on a summer date it is an hour away from local Eastern time. Same for PST, CET, GMT and the others.</li>
+      <li><b>Letters shared by several zones.</b> IST is India, Israel or Ireland. CST is Chicago or China. BST is Britain or Bangladesh.</li>
+      <li><b>Dates written in numbers.</b> 03/04 is March 4 in the United States and 3 April in most other countries.</li>
+      <li><b>Missing pieces.</b> No time of day, no AM or PM, no zone, “end of day”, “close of business”.</li>
+    </ul>
+    <p class="fine">This page cannot know what the writer meant. It lists readings and keeps the earliest, because being early costs an hour and being late costs the deadline. Only the organiser can settle it, so the page also writes the question to send them. Everything runs in your browser. Nothing you type leaves it.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Built for Syntax Hacks 2026 by Seungmin Lee. <a href="https://github.com/leesm9840/due-when">MIT licence, source on GitHub.</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
