@@ -251,7 +251,7 @@ function zoneAlts(p, date, viewerZone, issues) {
         const city = g.region.split('/')[1].replace(/_/g, ' ');
         alts.push({ zone: g.region, label: `local time in ${city} on that date (${fmtOff(real)})`, mismatch: true });
         issues.push({ id: 'dst', title: `"${z.abbr}" (${g.name}) is not the clock in use on that date`, detail: `${g.name} is ${fmtOff(g.off)}, but on this date clocks in ${city} are on ${fmtOff(real)}. The writer probably meant local time, which is one hour away from the literal reading.`,
-          ask: `"${z.abbr}" is not in use on that date. Is the deadline in local ${city} time?` });
+          ask: `${z.meanings.length > 1 ? `If "${z.abbr}" means ${g.name}: that clock` : `"${z.abbr}"`} is not in use on that date. Is the deadline in local ${city} time?` });
       }
     }
   }

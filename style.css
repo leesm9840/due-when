@@ -57,8 +57,9 @@ table{width:100%;border-collapse:collapse;font-size:15px;background:var(--paper)
 th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 tr:last-child td{border-bottom:0}
-td.t{font-variant-numeric:tabular-nums;font-weight:600;min-width:150px}
-td:nth-child(3){min-width:230px}
+td.t{font-variant-numeric:tabular-nums;font-weight:600;min-width:140px}
+td:nth-child(3){min-width:200px}
+td:nth-child(5){white-space:normal;min-width:84px}
 td:first-child{white-space:nowrap}
 td.d{font:500 13px var(--mono);color:var(--ink2);white-space:nowrap}
 td small{display:block;color:var(--ink3);font:500 12px var(--mono);margin-top:2px}
