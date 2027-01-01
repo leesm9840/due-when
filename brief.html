@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Due When? One-page business brief</title>
+<style>
+@page{size:A4;margin:14mm 15mm}
+body{font:10.2pt/1.42 Inter,"Helvetica Neue",Arial,sans-serif;color:#161513;margin:0}
+h1{font:700 21pt/1.1 Georgia,serif;margin:0 0 2pt;letter-spacing:-.01em} h1 em{color:#d93a1b}
+.sub{color:#5b5750;margin:0 0 9pt;font-size:9.6pt}
+h2{font:700 9pt/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#d93a1b;margin:10pt 0 3.5pt}
+p{margin:0 0 4pt} ul{margin:0 0 3pt;padding-left:13pt} li{margin:0 0 1.6pt}
+table{border-collapse:collapse;width:100%;font-size:9.1pt;margin:3pt 0 4pt} td,th{border:0.6pt solid #dcd6c9;padding:2.4pt 5pt;text-align:left} th{background:#f4f1ea}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14pt} .note{color:#5b5750;font-size:8.8pt}
+a{color:inherit}
+</style></head><body>
+<h1>Due When? <em>One deadline, how many moments?</em></h1>
+<p class="sub">One-page business brief · VentureForge, track: Everyday Life and Learning · Seungmin Lee (solo) · live at leesm9840.github.io/due-when · source at github.com/leesm9840/due-when</p>
+
+<h2>Problem</h2>
+<p>Students now apply to contests, scholarships and conferences run from other countries. The deadline they read is a sentence written for people in the organiser's own room, and it often does not name one moment. A time zone converter does not help, because it assumes the sentence has a single meaning.</p>
+
+<h2>Evidence</h2>
+<ul>
+<li><b>The standard body says so.</b> The US National Institute of Standards and Technology writes that 12 a.m. and 12 p.m. “are ambiguous and should not be used” (NIST, Times of Day FAQs).</li>
+<li><b>A small audit of my own (2 Jan 2027).</b> I ran the ten deadline statements I met on contest pages and listings that day through the tool. Seven were on a platform that forces a time and a zone: one reading each. Three were written by hand as a date only: 12 readings each, 2 days 2 hours apart.</li>
+</ul>
+<table><tr><th>How the deadline was written</th><th>Count</th><th>Readings</th><th>First to last</th></tr>
+<tr><td>Platform form with time and zone (e.g. “Jan 17, 2027 @ 5:00pm EST”)</td><td>7</td><td>1</td><td>no gap</td></tr>
+<tr><td>Hand-written, date only (e.g. “Deadline: January 18, 2027”)</td><td>3</td><td>12</td><td>2 days 2 hours</td></tr></table>
+<p class="note">Limits: ten statements is a small sample and not a random one. I have not yet interviewed users, and I have no usage numbers: the tool stores nothing.</p>
+
+<div class="two"><div>
+<h2>Product (working today)</h2>
+<p>Paste the sentence. The tool lists every reasonable reading (midnight, 12 o'clock, EST on a summer date, IST/CST/BST, 03/04, no time, no zone), shows each in your own time, keeps the earliest, writes the question to send the organiser, and exports a calendar file. It runs in the browser with no server, account or key. 19 automated tests.</p>
+<h2>Customers</h2>
+<ul><li><b>Users (free):</b> students and other applicants.</li>
+<li><b>Buyers:</b> organisers who write deadlines by hand and answer “when exactly?” emails: student hackathons, scholarship offices, small conferences.</li></ul>
+</div><div>
+<h2>Business model (hypothesis, not validated)</h2>
+<ul><li><b>Free reader, forever.</b> It is also the sales channel: every “question for the organiser” it writes lands in an organiser's inbox with a link.</li>
+<li><b>Paid “clear deadline” block for organisers:</b> a checker for the sentence they are about to publish, and an embed that shows each visitor the deadline in their own time. First price to test: 5 US dollars per event page.</li>
+<li><b>Costs:</b> static hosting, zero at this scale. No servers and no stored data to secure.</li></ul>
+<h2>Next 30 days</h2>
+<ul><li>Talk to 10 organisers; ask whether they would pay, and for what.</li>
+<li>Build the organiser checker and embed; add date ranges and two more languages.</li>
+<li>Add a counter that records only “a question was copied”, to measure use without storing text.</li></ul>
+</div></div>
+
+<h2>Risks</h2>
+<p>People do not look for this tool until they have missed a deadline once, so reach depends on the shared links. Organisers may not pay; the fallback is to offer the checker to contest platforms. The parser covers about 40 zone abbreviations and two languages, and treats anything it cannot read as missing.</p>
+
+<h2>What is new, and what I did not write</h2>
+<p>Everything was built inside the event period, starting 2 January 2027. No libraries or templates. I built it with Claude (Anthropic's AI assistant), which wrote most of the code, tests and text under my direction; the demo narration is an AI voice (Gemini TTS through Runway). The same project is also entered in Syntax Hacks 2026 and Dev Winter of Creativity.</p>
+</body></html>

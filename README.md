@@ -16,6 +16,8 @@ Deadlines are written by people, for people in the same room. Read from another 
 - "By 03/04/2027": 4 March or 3 April. A month apart.
 - "Submit by Jan 20" with no zone: a 26-hour window around the world.
 
+The US standards body NIST says of the most common of these that 12 a.m. and 12 p.m. "are ambiguous and should not be used" ([Times of Day FAQs](https://www.nist.gov/pml/time-and-frequency-division/times-day-faqs)).
+
 Time zone converters answer "what is 5 PM New York in Seoul". They assume the sentence has one meaning. This tool checks that assumption first.
 
 ## What it does
@@ -59,6 +61,8 @@ node --test
 19 tests cover zone arithmetic, daylight-saving mismatches, midnight and 12 o'clock, numeric date order, shared abbreviations, year inference, weekdays, Korean wording and the calendar export.
 
 ## Files
+
+- `brief.pdf` (source `brief.html`): one-page business brief with a small audit of ten real deadline statements.
 
 - `src/core.js`: parser, reading generator, zone arithmetic, calendar export. No DOM, no dependencies.
 - `app.js`, `index.html`, `style.css`: the page.
