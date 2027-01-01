@@ -75,7 +75,7 @@ node --test
 ## What I did not write myself
 
 - No libraries or frameworks are used. Time zone rules come from the JavaScript `Intl` API built into the browser.
-- I used Claude (Anthropic's AI assistant) to write and test code under my direction. The idea, the list of ambiguities to cover, the design decisions and the checking of results are mine.
+- I built this with Claude (Anthropic's AI assistant): it wrote most of the code, tests and text in this repository, working under my direction. I am responsible for the result.
 
 ## When it was built
 
