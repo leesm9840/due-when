@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, parse, wallToUtc, offsetAt, toICS, question, scan, sentences, toICSMany } from '../src/core.js';
+import { analyze, parse, wallToUtc, offsetAt, toICS, question, scan, sentences, toICSMany, clearText, clearHtml, likelyMeant } from '../src/core.js';
 
 const NOW = Date.UTC(2027, 0, 2, 3, 0); // 2 Jan 2027 03:00 UTC
 const A = (t, o = {}) => analyze(t, { now: NOW, viewerZone: 'Asia/Seoul', ...o });
@@ -171,4 +171,37 @@ test('scan: Korean deadline words, nothing without a deadline word, one calendar
   const ics = toICSMany(r);
   assert.equal(ics.split('BEGIN:VEVENT').length - 1, 2);
   assert.ok(ics.includes('SUMMARY:Essay due Jan 15 at 5pm KST (earliest reading)') && ics.includes('DTEND:20270122T080000Z'));
+});
+
+test('the sentence written for organisers reads exactly one way, at the moment that was meant', () => {
+  const tzs = [...['America/New_York', 'America/St_Johns', 'America/Argentina/Buenos_Aires', 'Europe/London', 'Asia/Kolkata', 'Asia/Kathmandu', 'Asia/Seoul', 'Australia/Lord_Howe',
+    'Pacific/Kiritimati', 'UTC'].map((zone) => ({ zone })), { off: 0 }, { off: -720 }, { off: -300 }, { off: 330 }, { off: 840 }];
+  let n = 0;
+  for (const tz of tzs) for (let i = 0; i < 400; i++) {
+    const at = Date.UTC(2027, 0, 1) + i * (23 * 60 + 15) * 60000, c = clearText(at, tz);   // every month, every quarter hour
+    assert.equal(c.at, c.moved ? at - 60000 : at);
+    for (const viewerZone of ['Asia/Seoul', 'America/Los_Angeles']) {
+      const r = A('Submissions close ' + c.text, { viewerZone });
+      assert.equal(r.readings.length, 1, c.text); assert.equal(r.issues.length, 0, c.text); assert.equal(r.earliest.at, c.at, c.text); n++;
+    }
+  }
+  assert.equal(n, tzs.length * 400 * 2);
+});
+
+test('organiser sentence: midnight becomes 11:59 pm of the day that ends, noon says noon', () => {
+  const end = A('Submissions close at midnight on Jan 17, 2027 EST').readings.find((r) => r.why.join().includes('end of that date'));
+  const c = clearText(end.at, { zone: 'America/New_York' });
+  assert.equal(c.moved, true);
+  assert.equal(c.text, 'Sunday, 17 January 2027, 11:59 pm (23:59), New York time, UTC-5. In UTC: Monday, 18 January 2027, 04:59.');
+  assert.equal(clearText(Date.UTC(2027, 6, 10, 16), { zone: 'America/New_York' }).text, 'Saturday, 10 July 2027, 12:00 noon, New York time, UTC-4. In UTC: Saturday, 10 July 2027, 16:00.');
+  assert.equal(clearText(Date.UTC(2027, 6, 10, 16), { off: 0 }).text, 'Saturday, 10 July 2027, 4:00 pm (16:00), UTC.');
+  assert.match(clearHtml(c), /<time datetime="2027-01-18T04:59:00Z">/);
+});
+
+test('starting choice for the writer: local time for wrong-season letters, end of the date for midnight', () => {
+  const pick = (t) => { const r = A(t), x = r.readings[likelyMeant(r)]; return clearText(x.at, x.tz).text; };
+  assert.match(pick('Deadline: July 10, 2027, 5:00 PM EST'), /^Saturday, 10 July 2027, 5:00 pm \(17:00\), New York time, UTC-4\./);
+  assert.match(pick('Submissions close at midnight on Jan 17, 2027 KST'), /^Sunday, 17 January 2027, 11:59 pm/);
+  assert.match(pick('Send your abstract by 03/04/2027'), /^Thursday, 4 March 2027, 11:59 pm \(23:59\), Seoul time/);
+  assert.match(pick('Jan 17, 2027 @ 5:00pm EST'), /^Sunday, 17 January 2027, 5:00 pm/);
 });

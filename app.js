@@ -1,4 +1,4 @@
-import { analyze, scan, formatIn, spreadText, question, toICS, toICSMany, validZone } from './src/core.js';
+import { analyze, scan, formatIn, spreadText, question, toICS, toICSMany, validZone, clearText, clearHtml, likelyMeant } from './src/core.js';
 
 const $ = (s) => document.querySelector(s);
 const q = $('#q'), z = $('#z'), out = $('#out');
@@ -103,6 +103,7 @@ function detail(text, zone, item) {
   <div class="block"><h2>${many ? 'Every reading' : 'The reading'}</h2><div class="tablewrap"><table>
     <thead><tr><th>#</th><th>In ${esc(zone)}</th><th>Read as</th><th>UTC</th><th>After #1</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${res.notes.length ? `<ul class="notes">${res.notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
+  ${fixBlock(res, zone)}
   <div class="acts">
     <button type="button" id="ics">Add the earliest to my calendar</button>
     ${msg ? '<button type="button" id="ask">Copy a question for the organiser</button>' : ''}
@@ -111,6 +112,27 @@ function detail(text, zone, item) {
   ${msg ? `<pre class="msg" id="msg" hidden>${esc(msg)}</pre>` : ''}<p class="sr" id="said" role="status"></p>`;
   const cd = $('#cd'), tick = () => { cd.textContent = ago(e.at - Date.now()); };
   tick(); timer = setInterval(tick, 1000);
+  fillFix(zone);
+}
+
+// the writer's side: choose the moment that was meant, get a sentence with one reading
+function fixBlock(res, zone) {
+  const rs = res.readings, lit = likelyMeant(res);
+  const opts = rs.map((r, i) => `<option value="${i}"${i === lit ? ' selected' : ''}>${i + 1}. ${esc(formatIn(zone, r.at))}: ${esc(r.why.join(', '))}</option>`).join('');
+  return `<div class="block fix"><h2>Is this your deadline? Write it so nobody can misread it</h2>
+    ${rs.length > 1 ? `<label class="zone" for="meant">The moment you mean (change it if this is not it)<select id="meant">${opts}</select></label>` : ''}
+    <p class="clear" id="clear"></p><p class="ok" id="clearok"></p>
+    <div class="acts"><button type="button" id="cpclear">Copy this sentence</button><button type="button" id="cphtml">Copy it for a web page</button></div>
+    <p class="fine">The web page version also shows each visitor the deadline in their own time. It loads nothing from anywhere.</p></div>`;
+}
+let fixed = null;
+function fillFix(zone) {
+  const el = $('#meant'), r = last.readings[el ? +el.value : 0];
+  fixed = clearText(r.at, r.tz);
+  const back = analyze(fixed.text, { viewerZone: zone }), good = back.readings.length === 1 && back.earliest.at === fixed.at;
+  $('#clear').textContent = 'Deadline: ' + fixed.text;
+  $('#clearok').textContent = (good ? 'Read back by this page: one reading.' : 'Read back by this page: still more than one reading.')
+    + (fixed.moved ? ' Midnight was moved one minute earlier, so that the date printed is the day the deadline belongs to.' : '');
 }
 
 async function copy(text, btn, done) {
@@ -133,8 +155,11 @@ out.addEventListener('click', (ev) => {
   if (b.id === 'link') { copy(location.href, b, 'Link copied'); return; }
   if (!last || !last.ok) return;
   if (b.id === 'ics') save(toICS(last), 'deadline-earliest-reading.ics');
+  else if (b.id === 'cpclear') copy('Deadline: ' + fixed.text, b, 'Copied');
+  else if (b.id === 'cphtml') copy(clearHtml(fixed), b, 'Copied');
   else if (b.id === 'ask') { $('#msg').hidden = false; copy(question(last), b, 'Copied'); }
 });
+out.addEventListener('change', (ev) => { if (ev.target.id === 'meant') fillFix(z.value); });
 const fresh = () => { pick = null; render(); };
 $('#f').addEventListener('submit', (ev) => { ev.preventDefault(); fresh(); });
 z.addEventListener('change', render);

@@ -18,6 +18,8 @@ Deadlines are written by people, for people in the same room. Read from another 
 
 The US standards body NIST says of the most common of these that 12 a.m. and 12 p.m. "are ambiguous and should not be used" ([Times of Day FAQs](https://www.nist.gov/pml/time-and-frequency-division/times-day-faqs)).
 
+This is common. I counted it in US federal contract notices, 2021 to 2026: 76.7% of the seasonal zone labels written on summer dates (102,499 of 133,570) named the winter clock. Method, data and limits: [summer-est](https://github.com/leesm9840/summer-est).
+
 Time zone converters answer "what is 5 PM New York in Seoul". They assume the sentence has one meaning. This tool checks that assumption first.
 
 ## What it does
@@ -28,6 +30,8 @@ Time zone converters answer "what is 5 PM New York in Seoul". They assume the se
 4. Keeps the earliest reading: being early costs an hour, being late costs the deadline.
 5. Writes the question to send the organiser, exports the earliest reading as a calendar file with 24-hour and 1-hour alarms, and gives a link to the result.
 6. Takes a whole page at once. Paste a syllabus or an announcement: every sentence that holds a date and a deadline word (due, by, until, closes, 까지, 마감 ...) is read by itself, listed in time order with its number of readings, and all of them go into one calendar file. Where one sentence holds two dates ("draft due Feb 10 and final due March 12", or a range "from Dec 19 through Jan 18"), each deadline is read from its own part of the sentence and that part is marked.
+
+7. Helps the person who writes the deadline. Pick the moment you meant and copy a sentence that has one reading, for example `Sunday, 17 January 2027, 11:59 pm (23:59), New York time, UTC-5. In UTC: Monday, 18 January 2027, 04:59.` The page reads its own sentence back to check. A second button copies it as HTML that also shows each visitor the deadline in their own time.
 
 Everything runs in the browser. Nothing typed is sent anywhere. There is no server, no account and no key.
 
@@ -59,7 +63,7 @@ Tests (Node 20 or later, no packages to install):
 node --test
 ```
 
-24 tests cover zone arithmetic, daylight-saving mismatches, midnight and 12 o'clock, numeric date order, shared abbreviations, year inference, weekdays, Korean wording, the calendar export, sentence splitting and the whole-page scan.
+27 tests cover zone arithmetic, daylight-saving mismatches, midnight and 12 o'clock, numeric date order, shared abbreviations, year inference, weekdays, Korean wording, the calendar export, sentence splitting, the whole-page scan and the writer's sentence. For the last one, 6,000 combinations of zone and moment are written out and read back, each from two viewer zones: every one gives a single reading at the same moment (a moment on midnight is written one minute earlier, as 11:59 pm).
 
 ## Files
 
@@ -85,6 +89,6 @@ node --test
 
 ## When it was built
 
-Started on 2 January 2027 for Syntax Hacks 2026; the whole-page scan was added later the same day. Nothing in this repository existed before that date.
+Started on 2 January 2027 for Syntax Hacks 2026; the whole-page scan and the writer's side were added later the same day. Nothing in this repository existed before that date.
 
 MIT licence.

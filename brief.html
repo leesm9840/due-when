@@ -18,28 +18,26 @@ a{color:inherit}
 
 <h2>Evidence</h2>
 <ul>
-<li><b>The standard body says so.</b> The US National Institute of Standards and Technology writes that 12 a.m. and 12 p.m. “are ambiguous and should not be used” (NIST, Times of Day FAQs).</li>
-<li><b>A small audit of my own (2 Jan 2027).</b> I ran the ten deadline statements I met on contest pages and listings that day through the tool. Seven were on a platform that forces a time and a zone: one reading each. Three were written by hand as a date only: 12 readings each, 2 days 2 hours apart.</li>
+<li><b>I counted it in official data.</b> In US federal contract notices (SAM.gov, fiscal years 2021 to 2026, 2.3 million rows read), 76.7% of the seasonal zone labels written on summer dates named the winter clock: 102,499 of 133,570, for example “5 PM EST” in July. Data, code and limits: github.com/leesm9840/summer-est.</li>
+<li><b>It costs people.</b> In bid protest B-422542.2 (2024) the US Government Accountability Office read “2 pm EST” in May as local time; the proposal sent at 2:04 pm was late.</li>
+<li><b>Contest pages.</b> Of the ten deadline statements I met on 2 Jan 2027, the seven typed into a form with a time and a zone had one reading. The three written by hand as a date only had 12 each, 2 days 2 hours apart.</li>
 </ul>
-<table><tr><th>How the deadline was written</th><th>Count</th><th>Readings</th><th>First to last</th></tr>
-<tr><td>Platform form with time and zone (e.g. “Jan 17, 2027 @ 5:00pm EST”)</td><td>7</td><td>1</td><td>no gap</td></tr>
-<tr><td>Hand-written, date only (e.g. “Deadline: January 18, 2027”)</td><td>3</td><td>12</td><td>2 days 2 hours</td></tr></table>
-<p class="note">Limits: ten statements is a small sample and not a random one. I have not yet interviewed users, and I have no usage numbers: the tool stores nothing.</p>
+<p class="note">Limits: the count covers US notices, not student contests; ten contest pages is a small sample and not a random one. No users interviewed yet, and no usage numbers: the tool stores nothing.</p>
 
 <div class="two"><div>
 <h2>Product (working today)</h2>
-<p>Paste the sentence. The tool lists every reasonable reading (midnight, 12 o'clock, EST on a summer date, IST/CST/BST, 03/04, no time, no zone), shows each in your own time, keeps the earliest, writes the question to send the organiser, and exports a calendar file. It runs in the browser with no server, account or key. 19 automated tests.</p>
+<p>Paste the sentence. The tool lists every reasonable reading (midnight, 12 o'clock, EST on a summer date, IST/CST/BST, 03/04, no time, no zone), shows each in your own time, keeps the earliest, writes the question to send the organiser, and exports a calendar file. It also takes a whole syllabus at once. <b>For organisers:</b> pick the moment you meant and copy a sentence that has one reading, as text or as a web snippet that shows each visitor their own time. Runs in the browser: no server, account or key. 27 automated tests.</p>
 <h2>Customers</h2>
 <ul><li><b>Users (free):</b> students and other applicants.</li>
 <li><b>Buyers:</b> organisers who write deadlines by hand and answer “when exactly?” emails: student hackathons, scholarship offices, small conferences.</li></ul>
 </div><div>
 <h2>Business model (hypothesis, not validated)</h2>
 <ul><li><b>Free reader, forever.</b> It is also the sales channel: every “question for the organiser” it writes lands in an organiser's inbox with a link.</li>
-<li><b>Paid “clear deadline” block for organisers:</b> a checker for the sentence they are about to publish, and an embed that shows each visitor the deadline in their own time. First price to test: 5 US dollars per event page.</li>
+<li><b>Paid check for organisers:</b> the single sentence stays free; checking a whole site or listing and keeping it checked is the paid part. First price to test: 5 US dollars per event.</li>
 <li><b>Costs:</b> static hosting, zero at this scale. No servers and no stored data to secure.</li></ul>
 <h2>Next 30 days</h2>
 <ul><li>Talk to 10 organisers; ask whether they would pay, and for what.</li>
-<li>Build the organiser checker and embed; add date ranges and two more languages.</li>
+<li>Put the organiser sentence on five real event pages; add two more languages.</li>
 <li>Add a counter that records only “a question was copied”, to measure use without storing text.</li></ul>
 </div></div>
 

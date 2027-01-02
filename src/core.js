@@ -2,6 +2,8 @@
 // No dependencies. Time zone math uses the browser's / Node's own Intl database.
 
 const MIN = 60000, HOUR = 3600000, DAY = 86400000;
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const dtfCache = new Map();
 
 export function offsetAt(zone, utcMs) {
@@ -137,7 +139,8 @@ export function parse(text, now = Date.now()) {
   }
 
   // time
-  if ((m = s.match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?(?![a-z])/))) {
+  if (/\b12(?::00)?\s*(?:noon|midday)\b/.test(s)) out.time = { h: 12, min: 0, ap: 'pm', word: 'noon' };
+  else if ((m = s.match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?(?![a-z])/))) {
     out.time = { h: +m[1], min: +m[2], ap: m[3] || null };
   } else if ((m = s.match(/\b(\d{1,2})\s*(am|pm)\b/))) {
     out.time = { h: +m[1], min: 0, ap: m[2] };
@@ -284,7 +287,7 @@ export function analyze(text, opts = {}) {
     for (const i of zIssues) if (!res.issues.some((x) => x.id === i.id)) res.issues.push(i);
     times.forEach((t, ti) => zones.forEach((z, zi) => {
       const at = wallToUtc(d.y, d.m, d.d, t.mins, z);
-      const r = { at, date: d, why: [d.how, t.label, z.label].filter(Boolean), asWritten: di === 0 && ti === 0 && zi === 0 };
+      const r = { at, date: d, tz: z.zone ? { zone: z.zone } : { off: z.off }, why: [d.how, t.label, z.label].filter(Boolean), asWritten: di === 0 && ti === 0 && zi === 0 };
       if (!seen.has(at)) seen.set(at, r); else if (r.asWritten) seen.get(at).asWritten = true;
     }));
   });
@@ -313,6 +316,44 @@ export function question(res) {
   if (!asks.length) return '';
   const iso = new Date(res.earliest.at).toISOString().replace('.000Z', 'Z');
   return `Hello, a quick question about the deadline "${res.parsed.raw.trim()}".\n\n${asks.join('\n')}\n\nUntil I hear back I will treat it as ${iso} (the earliest reading). Thank you!`;
+}
+
+// ---- for the person who writes the deadline -------------------------------------
+// One moment written so that analyze() itself finds one reading: weekday, day, month in letters, year, clock time
+// with am/pm and in 24-hour form, and the UTC offset as a number. A moment that falls on midnight is written as
+// 11:59 pm of the day that ends there, one minute earlier, because "midnight" and "12:00 am" name two days.
+// Which reading the writer most likely meant, as a starting choice only. Zone letters that are wrong for the season:
+// local time (91.5 % of 66,643 summer "EST" deadlines on SAM.gov were; see github.com/leesm9840/summer-est). Otherwise
+// the zone as written, and where the time is open ("midnight", no time), the end of the date.
+export function likelyMeant(res) {
+  const rs = res.readings, lit = rs.find((r) => r.asWritten) || rs[0];
+  const local = res.issues.some((i) => i.id === 'dst') ? rs.find((r) => r.tz.zone) : null;
+  const tz = JSON.stringify((local || lit).tz), same = rs.filter((r) => JSON.stringify(r.tz) === tz && r.date === (local || lit).date);
+  const open = res.issues.some((i) => ['midnight', 'no-time', 'eod'].includes(i.id));
+  return rs.indexOf(open ? same[same.length - 1] || lit : local || lit);
+}
+const place = (tz) => (tz.zone && tz.zone.includes('/') ? tz.zone.split('/').pop().replace(/_/g, ' ') : null);
+export function clearText(at, tz) {
+  const offAt = (ms) => (tz.off !== undefined ? tz.off : offsetAt(tz.zone, ms));
+  let off = offAt(at), w = new Date(at + off * MIN), moved = false;
+  if (w.getUTCHours() === 0 && w.getUTCMinutes() === 0) { at -= MIN; off = offAt(at); w = new Date(at + off * MIN); moved = true; }
+  const day = (x) => `${DAYS[x.getUTCDay()]}, ${x.getUTCDate()} ${MONTH_NAMES[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
+  const h = w.getUTCHours(), mi = String(w.getUTCMinutes()).padStart(2, '0');
+  const clock = h === 12 && mi === '00' ? '12:00 noon' : `${h % 12 || 12}:${mi} ${h < 12 ? 'am' : 'pm'} (${String(h).padStart(2, '0')}:${mi})`;
+  const num = fmtOff(off).replace('\u2212', '-'), where = place(tz), u = new Date(at);
+  const utc = off === 0 ? '' : `. In UTC: ${day(u)}, ${String(u.getUTCHours()).padStart(2, '0')}:${String(u.getUTCMinutes()).padStart(2, '0')}`;
+  return { at, moved, text: `${day(w)}, ${clock}, ${off === 0 && !where ? 'UTC' : `${where ? where + ' time, ' : ''}${num}`}${utc}.` };
+}
+// The same sentence for a web page. Each visitor also sees it in their own time; without scripts the sentence still stands.
+export function clearHtml(c) {
+  const iso = new Date(c.at).toISOString().replace('.000Z', 'Z');
+  return `<p>Deadline: <time datetime="${iso}">${c.text}</time> <span class="due-local"></span></p>
+<script>
+(function (s) {
+  var p = s.previousElementSibling, t = new Date(p.querySelector('time').dateTime);
+  p.querySelector('.due-local').textContent = 'In your time: ' + t.toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+})(document.currentScript);
+</script>`;
 }
 
 const icsTime = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
