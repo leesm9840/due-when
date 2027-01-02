@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, parse, wallToUtc, offsetAt, toICS, question } from '../src/core.js';
+import { analyze, parse, wallToUtc, offsetAt, toICS, question, scan, sentences, toICSMany } from '../src/core.js';
 
 const NOW = Date.UTC(2027, 0, 2, 3, 0); // 2 Jan 2027 03:00 UTC
 const A = (t, o = {}) => analyze(t, { now: NOW, viewerZone: 'Asia/Seoul', ...o });
@@ -129,4 +129,46 @@ test('calendar file and organiser question', () => {
 test('words that look like zones are not zones', () => {
   assert.equal(parse('We met at the best cafe on Jan 3, 2027 at 5pm', NOW).tz, null);
   assert.equal(parse('Jan 3, 2027 at 5pm est', NOW).tz.abbr, 'EST');
+});
+
+// ---- several deadlines in one text ----
+const S = (t) => scan(t, { now: NOW, viewerZone: 'Asia/Seoul' });
+
+test('sentences: a zone after p.m. stays, a new sentence after pm splits', () => {
+  assert.deepEqual(sentences('Final paper due March 12, 2027 11:59 p.m. EST. No extensions.'),
+    ['Final paper due March 12, 2027 11:59 p.m. EST.', 'No extensions.']);
+  assert.equal(sentences('Homework 1 is due Jan 15 at 5 pm. Homework 2 is due Jan 29 at 5 pm.').length, 2);
+  assert.deepEqual(sentences('1. Read ch. 3 by Jan. 15\n- Quiz: due 1/20'), ['Read ch. 3 by Jan. 15', 'Quiz: due 1/20']);
+});
+
+test('scan keeps sentences with a deadline word and a date, in time order', () => {
+  const r = S('CS 301 schedule\nLab report 2 due Jan 22, 5pm. Late work loses 10% per day.\nOffice hours are Tuesdays 2-4pm.\nProblem Set 3 is due Friday, Jan 15 at midnight.\nChapter 12 covers 1945 to 1991.');
+  assert.deepEqual(r.map((x) => x.sentence), ['Problem Set 3 is due Friday, Jan 15 at midnight.', 'Lab report 2 due Jan 22, 5pm.']);
+  assert.deepEqual(r.map((x) => x.res.readings.length), [8, 4]);
+});
+
+test('scan reads the end of a range, not its start', () => {
+  const r = S('Projects must be created during the build window, December 19, 2026 at 10:00 AM CST through January 18, 2027 at 4:00 PM CST.');
+  assert.equal(r.length, 1);
+  assert.equal(r[0].text, 'through January 18, 2027 at 4:00 PM CST');
+  assert.deepEqual(r[0].res.readings.map((x) => iso(x.at)), ['2027-01-18T08:00Z', '2027-01-18T22:00Z']);   // China or Chicago
+});
+
+test('scan splits two deadlines in one sentence and keeps a stray time with its date', () => {
+  const two = S('Draft due Jan 10 and final due Jan 24 at 5pm');
+  assert.deepEqual(two.map((x) => x.text), ['due Jan 10', 'due Jan 24 at 5pm']);
+  assert.equal(two[0].res.parsed.time, null);                 // the 5pm belongs to the second date only
+  const one = S('Submit by 5pm, no later than Jan 26.');
+  assert.equal(one.length, 1);
+  assert.equal(one[0].res.parsed.time.h, 5);
+  assert.equal(S('Quiz 4 opens Monday and closes Wednesday noon.')[0].text, 'closes Wednesday noon');
+});
+
+test('scan: Korean deadline words, nothing without a deadline word, one calendar for all', () => {
+  assert.equal(S('과제 2 제출: 1월 20일 자정까지').length, 1);
+  assert.equal(S('The club met on Jan 17, 2027 at 5:00pm EST').length, 0);
+  const r = S('Essay due Jan 15 at 5pm KST\nPoster due Jan 22 at 5pm KST');
+  const ics = toICSMany(r);
+  assert.equal(ics.split('BEGIN:VEVENT').length - 1, 2);
+  assert.ok(ics.includes('SUMMARY:Essay due Jan 15 at 5pm KST (earliest reading)') && ics.includes('DTEND:20270122T080000Z'));
 });

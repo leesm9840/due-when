@@ -2,7 +2,7 @@
 
 **One deadline. How many moments?**
 
-Paste a deadline exactly as it was written. Due When? lists every moment the sentence could mean, shows how far apart those moments are, and gives you the earliest one in your own time zone.
+Paste a deadline exactly as it was written, or a whole syllabus. Due When? lists every moment each sentence could mean, shows how far apart those moments are, and gives you the earliest one in your own time zone.
 
 Live: https://leesm9840.github.io/due-when/
 
@@ -27,6 +27,7 @@ Time zone converters answer "what is 5 PM New York in Seoul". They assume the se
 3. Shows all resulting moments in your zone and in UTC, on a timeline, with the reason for each.
 4. Keeps the earliest reading: being early costs an hour, being late costs the deadline.
 5. Writes the question to send the organiser, exports the earliest reading as a calendar file with 24-hour and 1-hour alarms, and gives a link to the result.
+6. Takes a whole page at once. Paste a syllabus or an announcement: every sentence that holds a date and a deadline word (due, by, until, closes, 까지, 마감 ...) is read by itself, listed in time order with its number of readings, and all of them go into one calendar file. Where one sentence holds two dates ("draft due Feb 10 and final due March 12", or a range "from Dec 19 through Jan 18"), each deadline is read from its own part of the sentence and that part is marked.
 
 Everything runs in the browser. Nothing typed is sent anywhere. There is no server, no account and no key.
 
@@ -58,7 +59,7 @@ Tests (Node 20 or later, no packages to install):
 node --test
 ```
 
-19 tests cover zone arithmetic, daylight-saving mismatches, midnight and 12 o'clock, numeric date order, shared abbreviations, year inference, weekdays, Korean wording and the calendar export.
+24 tests cover zone arithmetic, daylight-saving mismatches, midnight and 12 o'clock, numeric date order, shared abbreviations, year inference, weekdays, Korean wording, the calendar export, sentence splitting and the whole-page scan.
 
 ## Files
 
@@ -71,7 +72,8 @@ node --test
 ## Limits
 
 - It cannot know what the writer meant. It lists readings; only the organiser can settle one.
-- It reads one date and one time per sentence. A range ("Jan 5 to Jan 17") is read as its first date.
+- A single sentence typed by itself is read as one date and one time; a range ("Jan 5 to Jan 17") is then read as its first date. The whole-page scan reads the end of a range when a deadline word ("through", "until") stands before it.
+- The whole-page scan keeps only sentences with a deadline word. It can list a dated sentence that is not a deadline ("a talk by Prof. Kim on Jan 12") and it can miss a deadline written without such a word. It says so on the page.
 - The abbreviation table holds about 40 common zones. A zone it does not know is treated as missing, which is the cautious side.
 - With no zone at all, the earliest reading is UTC+14. That is deliberately pessimistic.
 - Zone rules come from the browser's own time zone database, so a very old browser can be out of date for recent rule changes.
@@ -83,6 +85,6 @@ node --test
 
 ## When it was built
 
-Started on 2 January 2027 for Syntax Hacks 2026. Nothing in this repository existed before that date.
+Started on 2 January 2027 for Syntax Hacks 2026; the whole-page scan was added later the same day. Nothing in this repository existed before that date.
 
 MIT licence.

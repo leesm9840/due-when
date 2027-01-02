@@ -317,15 +317,88 @@ export function question(res) {
 
 const icsTime = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const icsText = (s) => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
-export function toICS(res, title = 'Deadline') {
+function icsEvent(res, title) {
   const lines = res.readings.map((r) => `${new Date(r.at).toISOString()} : ${r.why.join(' / ')}`);
   const desc = `Written as: ${res.parsed.raw.trim()}\nThis event sits on the earliest reading.\n\nAll readings (UTC):\n${lines.join('\n')}`;
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Due When//EN', 'BEGIN:VEVENT',
+  return ['BEGIN:VEVENT',
     `UID:${res.earliest.at}-${Math.abs(hash(res.parsed.raw))}@duewhen`, `DTSTAMP:${icsTime(Date.now())}`,
     `DTSTART:${icsTime(res.earliest.at - 30 * MIN)}`, `DTEND:${icsTime(res.earliest.at)}`,
     `SUMMARY:${icsText(title + ' (earliest reading)')}`, `DESCRIPTION:${icsText(desc)}`,
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Deadline in 24 hours', 'TRIGGER:-PT24H', 'END:VALARM',
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Deadline in 1 hour', 'TRIGGER:-PT1H', 'END:VALARM',
-    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    'END:VEVENT'];
+}
+export function toICS(res, title = 'Deadline') {
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Due When//EN', ...icsEvent(res, title), 'END:VCALENDAR'].join('\r\n');
+}
+// one calendar file for a whole list from scan(): one event per deadline, each on its earliest reading
+export function toICSMany(items) {
+  const body = items.flatMap((it) => icsEvent(it.res, it.text.length > 70 ? it.text.slice(0, 67) + '...' : it.text));
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Due When//EN', ...body, 'END:VCALENDAR'].join('\r\n');
+}
+
+// ---- several deadlines in one text ---------------------------------------------
+// A syllabus or an announcement holds many dated sentences. scan() cuts the text into sentences, keeps the
+// ones that carry a deadline word, and reads each with analyze(). It never merges two sentences into one.
+const ABBREV_END = /(?:^|[^a-z])(?:a\.m|p\.m|am|pm|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|no|vs|e\.g|i\.e|etc|approx|st|dr|mr|ms|prof|ch|sec|pp?|vol|fig|eq|wk)\.$/i;
+const KEY = /\b(?:due|deadline|by|before|until|till|through|thru|no later than|closes?|closing|ends?|ending|cut-?off|submit(?:ted)?|hand(?:ed)? in|turn(?:ed)? in|expires?)\b/gi;
+const KEY_KO = /까지|마감|기한|제출|접수/;
+
+export function sentences(text) {
+  const out = [];
+  for (let line of String(text || '').split(/\r?\n+/)) {
+    line = line.replace(/^\s*(?:[-*\u2022\u00b7\u25aa\u25e6\u2013\u2014]+|\(?\d{1,2}[.)])\s+(?=\D)/, '').trim();
+    if (!line) continue;
+    const re = /([.!?;])\s+(?=\S)/g; let start = 0, m;
+    while ((m = re.exec(line))) {
+      const head = line.slice(start, m.index + 1), next = line.slice(re.lastIndex);
+      if (m[1] === '.') {
+        if (!/^["'(\[]?[A-Z0-9\u3131-\uD79D]/.test(next)) continue;               // next word is lower case: not a sentence end
+        if (/(?:^|[^a-z])(?:a\.m|p\.m|am|pm)\.$/i.test(head)) { if (/^[A-Z]{2,5}\b/.test(next)) continue; }   // "11:59 p.m. EST"
+        else if (ABBREV_END.test(head)) continue;                                   // "Jan. 15", "No. 3"
+      }
+      out.push(head.trim()); start = re.lastIndex;
+    }
+    out.push(line.slice(start).trim());
+  }
+  return out.filter(Boolean).slice(0, 400);
+}
+
+// Each item: { sentence, from, to, text, res }. text = sentence.slice(from, to) is the part that was read.
+export function scan(text, opts = {}) {
+  const now = opts.now ?? Date.now(), found = [], seen = new Set();
+  const day = (d) => d && `${d.y}-${d.m}-${d.d}`;
+  const add = (sentence, from, to) => {
+    const piece = sentence.slice(from, to), res = analyze(piece, opts);
+    if (!res.ok) return;
+    const p = res.parsed, sig = JSON.stringify([p.dates.map(day), p.time, p.tz && p.tz.abbr, sentence]);
+    if (seen.has(sig)) return;
+    seen.add(sig);
+    found.push({ sentence, from, to, text: piece.trim().replace(/[\s.;,!?]+$/, ''), res });
+  };
+  for (const sentence of sentences(text)) {
+    const keys = [...sentence.matchAll(KEY)].map((m) => m.index), end = sentence.length;
+    if (!keys.length) { if (KEY_KO.test(sentence)) add(sentence, 0, end); continue; }
+    // pieces between deadline words: a piece that holds a date opens a new deadline, a piece without one
+    // ("by 5pm") stays with its neighbour
+    const groups = [];
+    keys.forEach((k, i) => {
+      const to = keys[i + 1] ?? end, d = parse(sentence.slice(k, to), now).dates[0];
+      if (d) groups.push({ from: groups.length ? k : keys[0], to, d });
+      else if (groups.length) groups[groups.length - 1].to = to;
+    });
+    const whole = parse(sentence, now).dates[0];
+    if (!groups.length) add(sentence, 0, end);                                              // the date sits before the deadline word
+    else if (groups.length === 1 && day(groups[0].d) === day(whole)) add(sentence, 0, end);  // one date in the sentence: read all of it
+    else groups.forEach((g, i) => {                                                          // several dates: read each part by itself
+      let to = g.to;
+      if (i < groups.length - 1) {   // drop a tail such as "and final paper" that leads into the next deadline
+        const m = sentence.slice(g.from, to).match(/^(.*\S)(?:,?\s+(?:and|then|but|while)|,)\s+[^0-9]*$/i);
+        if (m) to = g.from + m[1].length;
+      }
+      add(sentence, g.from, to);
+    });
+  }
+  return found.sort((a, b) => a.res.earliest.at - b.res.earliest.at).slice(0, 80);
 }
 function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return h; }

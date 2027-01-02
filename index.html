@@ -17,12 +17,12 @@
 <main>
   <section class="hero">
     <h1>One deadline.<br><em>How many moments?</em></h1>
-    <p class="lede">“Midnight on Friday.” “5pm EST” in July. “By 03/04.” Paste the sentence exactly as it was written. This page lists every moment it could mean and shows the earliest one in your own time.</p>
+    <p class="lede">“Midnight on Friday.” “5pm EST” in July. “By 03/04.” Paste the sentence exactly as it was written, or a whole syllabus. This page lists every moment each deadline could mean and shows the earliest one in your own time.</p>
   </section>
 
   <form id="f" class="ask" autocomplete="off">
-    <label for="q">The deadline, as written</label>
-    <textarea id="q" rows="2" placeholder="e.g. Submissions close at midnight on Jan 17" spellcheck="false"></textarea>
+    <label for="q">A deadline as written, or a whole page of them</label>
+    <textarea id="q" rows="2" placeholder="e.g. Submissions close at midnight on Jan 17 — or paste a syllabus" spellcheck="false"></textarea>
     <div class="row">
       <label class="zone" for="z">Your time zone
         <select id="z"></select>
@@ -37,6 +37,7 @@
       <button type="button" data-x="Jan 20, 2027 9:00 PM IST">9 PM IST</button>
       <button type="button" data-x="Jan 17, 2027 @ 5:00pm EST">a clear one</button>
       <button type="button" data-x="1월 20일 자정까지 제출">1월 20일 자정까지</button>
+      <button type="button" data-x="CS 301 spring schedule&#10;Problem Set 3 is due Friday, Jan 15 at midnight.&#10;Lab report 2 due Jan 22, 5pm. Late work loses 10% per day.&#10;Project proposal: submit by 02/03/2027.&#10;Hackathon entries must be in by 4:00 PM CST on January 18, 2027.&#10;Draft due Feb 10 and final paper due March 12, 2027 11:59 PM EST.&#10;Office hours are Tuesdays 2-4pm in Room 301.">a whole syllabus</button>
     </div>
   </form>
 
@@ -49,6 +50,7 @@
       <li><b>Zone letters against the date.</b> EST is a winter clock. Written on a summer date it is an hour away from local Eastern time. Same for PST, CET, GMT and the others.</li>
       <li><b>Letters shared by several zones.</b> IST is India, Israel or Ireland. CST is Chicago or China. BST is Britain or Bangladesh.</li>
       <li><b>Dates written in numbers.</b> 03/04 is March 4 in the United States and 3 April in most other countries.</li>
+      <li><b>A whole page at once.</b> Paste a syllabus or an announcement. Every sentence with a date and a deadline word is read by itself, listed in time order, and goes into one calendar file.</li>
       <li><b>Missing pieces.</b> No time of day, no AM or PM, no zone, “end of day”, “close of business”.</li>
     </ul>
     <p class="fine">This page cannot know what the writer meant. It lists readings and keeps the earliest, because being early costs an hour and being late costs the deadline. Only the organiser can settle it, so the page also writes the question to send them. Everything runs in your browser. Nothing you type leaves it.</p>
@@ -56,7 +58,7 @@
 </main>
 
 <footer>
-  <p>Built for Syntax Hacks 2026 by Seungmin Lee. <a href="https://github.com/leesm9840/due-when">MIT licence, source on GitHub.</a></p>
+  <p>Built over the 2026–27 winter break by Seungmin Lee. <a href="https://github.com/leesm9840/due-when">MIT licence, source on GitHub.</a></p>
 </footer>
 <script type="module" src="app.js"></script>
 </body>
